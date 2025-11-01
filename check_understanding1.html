@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Multiple Choice Quiz</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;padding:1rem;background:#f7f8fa;color:#0f172a}
+    .card{background:white;padding:1.5rem;border-radius:12px;box-shadow:0 6px 20px rgba(15,23,42,0.06);max-width:720px;margin:0 auto}
+    .question{margin-bottom:1rem;font-weight:600}
+    .choices{list-style:none;padding:0}
+    .choices li{margin-bottom:.5rem;padding:.5rem 1rem;border:1px solid #e6e9ef;border-radius:8px;background:#fbfcfe;cursor:pointer}
+    .choices li.correct{background:#ecfdf5;border-color:#bbf7d0}
+    .choices li.incorrect{background:#fff7f5;border-color:#fecaca}
+    .feedback{margin-top:1rem;padding:.75rem;border-radius:8px;font-size:0.95rem;background:#f0fdf4;border:1px solid #bbf7d0;color:#064e3b;display:none}
+    button{margin-top:1rem;padding:.6rem 1rem;border-radius:8px;border:0;background:#0f172a;color:white;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="card" id="quizCard">
+    <div class="question">Which of these is a digital lab?</div>
+    <ul class="choices">
+      <li data-value="a">A) Watching leaf disks float in water</li>
+      <li data-value="b">B) Using a PhET simulation to balance equations</li>
+      <li data-value="c">C) Growing radish seeds in soil</li>
+      <li data-value="d">D) Testing mystery powders with vinegar</li>
+    </ul>
+    <button id="submitBtn">Submit Answer</button>
+    <div id="feedback" class="feedback">Correct answer: B) Using a PhET simulation to balance equations. A digital lab uses simulations or technology instead of physical materials.</div>
+  </div>
+
+  <script>
+    (function(){
+      const correctValue = 'b';
+      const choices = document.querySelectorAll('.choices li');
+      const submitBtn = document.getElementById('submitBtn');
+      const feedback = document.getElementById('feedback');
+      let selected = null;
+
+      function resizeIframe(){
+        if(window.parent && window.parent.postMessage){
+          const height = document.body.scrollHeight;
+          window.parent.postMessage({type:'resize-iframe', height: height}, '*');
+        }
+      }
+
+      choices.forEach(li => {
+        li.addEventListener('click', () => {
+          choices.forEach(l => l.style.background='#fbfcfe');
+          li.style.background='#e0e7ff';
+          selected = li.dataset.value;
+        });
+      });
+
+      submitBtn.addEventListener('click', () => {
+        if(!selected){
+          alert('Please select an answer.');
+          return;
+        }
+        choices.forEach(li => {
+          if(li.dataset.value === correctValue){
+            li.classList.add('correct');
+          } else if(li.dataset.value === selected){
+            li.classList.add('incorrect');
+          }
+        });
+        feedback.style.display='block';
+        submitBtn.disabled = true;
+        resizeIframe();
+      });
+
+      window.addEventListener('load', resizeIframe);
+    })();
+  </script>
+</body>
+</html>
